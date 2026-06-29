@@ -1,7 +1,7 @@
 ---
-title: "Webhooks: Receive Task Completion Notifications"
+title: "BizyAir Webhooks: Receive Task Completion Notifications"
 sidebarTitle: "Webhooks"
-description: "Configure BizyAir webhooks to receive an HTTP POST callback when an async AI generation task completes — no polling required."
+description: "Configure BizyAir webhooks to receive an HTTP POST callback when an async AI generation task completes, with signature verification and retry logic."
 ---
 
 Instead of polling for task results, you can register a webhook URL to receive an HTTP `POST` notification as soon as a task completes. Webhooks are the recommended approach for production integrations where low latency and reliability matter.
