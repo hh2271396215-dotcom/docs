@@ -1,0 +1,112 @@
+---
+title: "AI Assistant Nodes: LLM, VLM, and Image Captioning"
+sidebarTitle: "AI Assistant"
+description: "Add language and vision AI to your ComfyUI workflows using BizyAir's LLM API, VLM API, and Joy Caption nodes powered by SiliconCloud."
+---
+
+BizyAir's AI assistant nodes bring large language models (LLMs) and vision-language models (VLMs) directly into your ComfyUI workflows. Use them to generate prompts, describe images, caption datasets, or build multi-step AI pipelines that combine image generation with language understanding.
+
+## ☁️BizyAir SiliconCloud LLM API
+
+This node connects to SiliconCloud's LLM API and lets you call any available language model from within your ComfyUI workflow. The model dropdown is automatically populated with all LLMs available in your SiliconCloud account, so you always see the latest models without any manual configuration.
+
+<ParamField body="model" type="COMBO">
+  Automatically populated with all available LLMs in your SiliconCloud account. Select the model you want to use from the dropdown.
+</ParamField>
+
+<ParamField body="system_prompt" type="STRING">
+  A custom system prompt that sets the behavior or persona for the model. Leave this empty to use the default prompt-enhancement behavior, which optimizes your input for image generation.
+</ParamField>
+
+<ParamField body="user_message" type="STRING">
+  The user message or instruction to send to the model. This is the main input — describe what you want the LLM to produce.
+</ParamField>
+
+**Output:** STRING — the model's text response.
+
+**Example use:** Connect the STRING output to a **CLIPTextEncode** node's text input to use the LLM-generated text as a prompt for the KSampler. This lets you write natural-language descriptions and have the LLM rewrite them into detailed generation prompts automatically.
+
+## ☁️BizyAir SiliconCloud VLM API
+
+Similar to the LLM API node, but accepts an image as an additional input for visual question answering and image-based reasoning. Use it to analyze a generated image, describe its contents, or produce follow-up prompts based on what the model sees.
+
+<ParamField body="model" type="COMBO">
+  Automatically populated with vision-language models available in your SiliconCloud account.
+</ParamField>
+
+<ParamField body="image" type="IMAGE">
+  The input image to analyze. Connect any IMAGE output in your workflow to this input.
+</ParamField>
+
+<ParamField body="system_prompt" type="STRING">
+  A custom system prompt that sets the behavior or persona for the model.
+</ParamField>
+
+<ParamField body="user_message" type="STRING">
+  The question or instruction about the image to send to the model.
+</ParamField>
+
+**Output:** STRING — the model's text response describing or reasoning about the image.
+
+## ☁️BizyAir Joy Caption
+
+Automatically generates a descriptive text caption for an input image using the Joy Caption model. Connect any image output to this node to get an instant natural-language description.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image` | IMAGE | The image to caption. |
+
+**Output:** STRING — a text description of the image.
+
+Joy Caption is particularly useful for **dataset labeling** — run a batch of generated images through this node to produce captions automatically, then use those captions to re-generate or refine images.
+
+## ☁️BizyAir Joy Caption2
+
+An upgraded version of Joy Caption with fine-grained control over caption style, length, and content. Use Joy Caption2 when you need captions formatted for a specific purpose, such as model training or social media.
+
+<ParamField body="do_sample" type="BOOLEAN">
+  Set to `true` for more creative and varied captions. Set to `false` for deterministic, highest-probability output — useful when consistency across a dataset matters.
+</ParamField>
+
+<ParamField body="temperature" type="FLOAT">
+  Controls output randomness when `do_sample` is `true`. Higher values produce more varied captions; lower values produce more consistent output.
+</ParamField>
+
+<ParamField body="max_tokens" type="INT">
+  Maximum number of tokens in the generated caption. Accepts values up to `512`. Increase this for longer, more detailed captions.
+</ParamField>
+
+<ParamField body="caption_type" type="COMBO">
+  Preset caption style. Choose from:
+  - **Descriptive** — A factual, detailed description of the image.
+  - **Descriptive (Informal)** — A casual, conversational description.
+  - **Training Prompt** — Formatted for use in model fine-tuning datasets.
+  - **MidJourney** — Styled as a MidJourney prompt.
+  - **Booru tag list** — A list of Danbooru-style tags.
+  - **Booru-like tag list** — A looser Booru-inspired tag list.
+  - **Art Critic** — An analytical, art-critical description.
+  - **Product Listing** — Formatted as a product description for e-commerce.
+  - **Social Media Post** — Short, engaging caption suitable for sharing.
+</ParamField>
+
+<ParamField body="caption_length" type="COMBO">
+  Controls the overall length of the generated caption. Select from preset length options ranging from very short to very long.
+</ParamField>
+
+<ParamField body="extra_options" type="STRING">
+  Additional instructions to include alongside the caption type. Supports the `{name}` placeholder — if you include `{name}` here, it will be replaced with the value of `name_input` at runtime.
+</ParamField>
+
+<ParamField body="name_input" type="STRING">
+  The value to substitute for `{name}` in `extra_options`. Use this to inject a subject name, brand name, or character name into your captioning instructions.
+</ParamField>
+
+<ParamField body="custom_prompt" type="STRING">
+  When set, this prompt overrides both `caption_type` and `extra_options` entirely. Use it when you need full control over the exact instructions sent to the captioning model.
+</ParamField>
+
+**Output:** STRING — the generated caption.
+
+<Tip>
+  Use Joy Caption2 with `caption_type` set to **Training Prompt** to generate high-quality, consistently formatted captions for fine-tuning datasets. Pair it with `do_sample=false` for deterministic output across your entire dataset.
+</Tip>

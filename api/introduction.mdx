@@ -1,0 +1,82 @@
+---
+title: "BizyAir API: Integrate AI Models into Your Applications"
+sidebarTitle: "Introduction"
+description: "Use the BizyAir REST API to run AI image generation, video creation, and language model tasks programmatically from any application."
+---
+
+The BizyAir API lets you integrate cloud AI capabilities directly into your own applications, scripts, and pipelines. You can submit image generation tasks, poll for results, receive completion webhooks, and manage uploaded files — all through a straightforward REST API.
+
+## Base URL
+
+All endpoints are relative to the following base URL:
+
+```
+https://api.bizyair.cn/v1
+```
+
+## Authentication
+
+All requests require a Bearer token in the `Authorization` header. See the [Authentication](/api/authentication) page for details on obtaining and using your API key.
+
+## Quick Example
+
+Submit an async image generation task with your API key:
+
+<CodeGroup>
+```python Python
+import requests
+
+headers = {
+    "Authorization": "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json"
+}
+
+response = requests.post(
+    "https://api.bizyair.cn/v1/async",
+    headers=headers,
+    json={
+        "model": "flux.1-schnell",
+        "prompt": "A futuristic cityscape at sunset",
+        "width": 1024,
+        "height": 1024
+    }
+)
+task = response.json()
+print(task["task_id"])
+```
+
+```javascript JavaScript
+const response = await fetch("https://api.bizyair.cn/v1/async", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    model: "flux.1-schnell",
+    prompt: "A futuristic cityscape at sunset",
+    width: 1024,
+    height: 1024
+  })
+});
+const task = await response.json();
+console.log(task.task_id);
+```
+</CodeGroup>
+
+## Explore the API
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api/authentication">
+    Get your API key and learn how to authenticate every request.
+  </Card>
+  <Card title="Async Tasks" icon="clock" href="/api/async-tasks">
+    Submit AI generation jobs and poll for results.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/api/webhooks">
+    Receive push notifications when tasks complete.
+  </Card>
+  <Card title="Response Codes" icon="circle-info" href="/api/response-codes">
+    Understand API status codes and handle errors gracefully.
+  </Card>
+</CardGroup>

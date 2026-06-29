@@ -1,0 +1,46 @@
+---
+title: "BizyBot: Edit Images with Natural Language"
+sidebarTitle: "BizyBot"
+description: "Use BizyBot on BizyAir to edit, transform, and create images by typing plain-text instructions — no node-building or prompt engineering needed."
+---
+
+BizyBot is BizyAir's conversational image editing tool. Instead of building a workflow, you type what you want — "make the background a forest", "add sunglasses", "change the style to oil painting" — and BizyBot applies the change to your image automatically.
+
+## Getting started with BizyBot
+
+1. From the BizyAir dashboard, open **BizyBot**.
+2. Upload an image or start from a blank canvas.
+3. Type your instruction in plain language and press **Send**.
+
+BizyBot interprets your instruction and applies the edit using the appropriate cloud-hosted model. The updated image appears in the chat within seconds.
+
+## What BizyBot can do
+
+<CardGroup cols={2}>
+  <Card title="Image Editing" icon="pen-to-square">
+    Change individual elements, add new objects, or remove unwanted items from any image.
+  </Card>
+  <Card title="Style Transfer" icon="palette">
+    Apply artistic styles, change the overall mood, or adjust lighting to transform the look of an image.
+  </Card>
+  <Card title="Outpainting" icon="arrows-maximize">
+    Extend your image beyond its original borders to reveal more of the scene.
+  </Card>
+  <Card title="Text-Guided Inpainting" icon="fill">
+    Mask a region of your image and describe what should fill it — BizyBot handles the rest.
+  </Card>
+</CardGroup>
+
+## Tips for good results
+
+- **Be specific.** Instead of "make it better", say "increase sharpness and make the colors more vivid."
+- **Reference specific objects.** For example: "remove the car on the left side" targets only what you mean.
+- **Use multiple edits.** Apply one change, review the result, then send another instruction. Iterating in small steps gives you more control.
+
+## BizyBot in ComfyUI
+
+BizyBot is also available as a ComfyUI node. Add it to your workflow to chain conversational image editing with other generation and processing steps. See the [AI Assistant node reference](/nodes/ai-assistant) for setup details and parameters.
+
+<Note>
+  BizyBot uses the latest instruction-following AI models on BizyAir's cloud. Each edit consumes credits based on model usage.
+</Note>

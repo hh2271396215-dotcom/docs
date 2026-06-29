@@ -1,0 +1,123 @@
+{
+  "projectType": "saas",
+  "projectName": "BizyAir",
+  "projectDescription": "BizyAir is an all-in-one cloud AI creation platform built on ComfyUI that lets you run powerful AI image, video, and language models without local hardware constraints.",
+  "theme": "almond",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation",
+              "account-setup"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/online-comfyui",
+              "features/workflow-plaza",
+              "features/model-plaza",
+              "features/ai-apps",
+              "features/bizybot"
+            ]
+          },
+          {
+            "group": "ComfyUI Nodes",
+            "pages": [
+              "nodes/overview",
+              "nodes/ksampler",
+              "nodes/controlnet",
+              "nodes/image-tools",
+              "nodes/ai-assistant"
+            ]
+          },
+          {
+            "group": "Model Hosting",
+            "pages": [
+              "model-host/overview",
+              "model-host/upload-models",
+              "model-host/share-models"
+            ]
+          },
+          {
+            "group": "Billing & Plans",
+            "pages": [
+              "billing/overview",
+              "billing/topup",
+              "billing/pricing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/introduction",
+              "api/authentication",
+              "api/response-codes"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/async-tasks",
+              "api/webhooks",
+              "api/file-upload"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "api/cli"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Online ComfyUI — run powerful AI workflows in the browser with no local GPU required",
+    "Workflow Plaza — discover and load community-shared ComfyUI workflows instantly",
+    "Model Plaza — browse tens of thousands of models (checkpoints, LoRAs, and more)",
+    "Custom Model Hosting — upload and privately host your own LoRA models",
+    "BizyBot — edit images by text command using natural language",
+    "FLUX, Stable Diffusion 3.5, Wan2.1, and other leading model support",
+    "AI Assistant nodes — LLM and VLM APIs (SiliconCloud) integrated into ComfyUI",
+    "ControlNet — image control via depth, canny, openpose, and more",
+    "Image utilities — super resolution (4×), background removal, inpainting",
+    "MCP server support — integrate BizyAir models into AI coding tools",
+    "Billing and credits system with top-up and pricing transparency"
+  ],
+  "publicApiSurface": [
+    "POST /async — submit async inference tasks",
+    "GET /async/{task_id} — poll async task results",
+    "POST /webhooks — configure webhook callbacks for task completion",
+    "POST /files/upload — upload files (images, models) for inference",
+    "☁️BizyAir KSampler node",
+    "☁️BizyAir Load Checkpoint node",
+    "☁️BizyAir Load LoRA node",
+    "☁️BizyAir Load ControlNet Model node",
+    "☁️BizyAir VAE Encode / VAE Decode nodes",
+    "☁️BizyAir SiliconCloud LLM API node",
+    "☁️BizyAir SiliconCloud VLM API node",
+    "☁️BizyAir Joy Caption / Joy Caption2 nodes",
+    "☁️BizyAir Controlnet Union SDXL 1.0 node",
+    "☁️BizyAir ControlNet Auxiliary Preprocessors",
+    "☁️BizyAir Photorealistic Image Super Resolution node",
+    "☁️BizyAir Anime Image Super Resolution node",
+    "☁️BizyAir Remove Image Background node",
+    "siliconcloud-cli login / upload commands"
+  ]
+}

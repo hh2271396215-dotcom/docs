@@ -1,0 +1,40 @@
+---
+title: "BizyAir ComfyUI Nodes: Cloud AI for Every Workflow"
+sidebarTitle: "Overview"
+description: "BizyAir adds cloud-powered ComfyUI nodes for sampling, ControlNet, image tools, and AI assistants — no local GPU or model downloads required."
+---
+
+BizyAir extends ComfyUI with a set of cloud-powered nodes that look and behave like standard ComfyUI nodes, but run entirely on BizyAir's GPU infrastructure. You get the familiar ComfyUI workflow experience without downloading models or needing local hardware.
+
+## Node categories
+
+<CardGroup cols={2}>
+  <Card title="KSampler & Loaders" icon="microchip" href="/nodes/ksampler">
+    Core sampling with checkpoint, LoRA, ControlNet, CLIP, and VAE loaders.
+  </Card>
+  <Card title="ControlNet" icon="sliders" href="/nodes/controlnet">
+    Guide image composition with depth, pose, canny, and other conditioning types.
+  </Card>
+  <Card title="Image Tools" icon="image" href="/nodes/image-tools">
+    Super resolution (4×), background removal, and photorealistic image generation.
+  </Card>
+  <Card title="AI Assistant" icon="robot" href="/nodes/ai-assistant">
+    LLM, VLM, and image captioning nodes via SiliconCloud.
+  </Card>
+</CardGroup>
+
+## How to use BizyAir nodes
+
+After [installing the plugin](/installation), BizyAir nodes appear under the **☁️BizyAir** category in ComfyUI's node browser. Right-click the canvas → **Add Node** → **☁️BizyAir** to browse and add any node.
+
+All BizyAir nodes work the same way as standard ComfyUI nodes — connect inputs and outputs as usual. Any workflow that uses standard ComfyUI nodes can be extended with BizyAir cloud nodes by swapping in the ☁️BizyAir equivalents.
+
+## Setting your API key
+
+BizyAir nodes require an API key to call the cloud. Set it once using the **☁️Set SiliconCloud API Key** node or through the BizyAir toolbar settings. Your key is stored locally and sent with every cloud request automatically.
+
+See [Account Setup](/account-setup) for instructions on obtaining and configuring your API key.
+
+<Note>
+  Local models are not supported in BizyAir nodes — they use cloud-hosted models from the Model Plaza. Custom LoRA upload is supported via [Model Hosting](/model-host/overview).
+</Note>

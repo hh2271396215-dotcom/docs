@@ -1,0 +1,81 @@
+---
+title: "File Upload API: Send Images for AI Processing"
+sidebarTitle: "File Upload"
+description: "Upload image files to BizyAir via the REST API and reference them by URL in async task requests for image-to-image and inpainting workflows."
+---
+
+When you need to use your own images as input for AI tasks — such as image-to-image generation, inpainting, or ControlNet preprocessing — upload them to BizyAir first using the file upload endpoint. You receive a URL that you can reference in subsequent task requests.
+
+<Note>
+  Uploaded files are retained for 7 days. Download your results before they expire, or store them in your own storage.
+</Note>
+
+## Upload a File — `POST /v1/files/upload`
+
+Send a `multipart/form-data` request to upload an image file to BizyAir.
+
+### Request Parameters
+
+<ParamField body="file" type="binary" required>
+  The image file to upload. Supported formats: PNG, JPEG, WebP. Maximum size: **20 MB**.
+</ParamField>
+
+<ParamField body="purpose" type="string">
+  The intended use for this file. Use `"inference"` for files you plan to reference as generation inputs.
+</ParamField>
+
+### Response
+
+<ResponseField name="file_id" type="string">
+  Unique identifier for the uploaded file.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  The URL to reference this file in subsequent task requests.
+</ResponseField>
+
+<ResponseField name="filename" type="string">
+  The original filename of the uploaded file.
+</ResponseField>
+
+<ResponseField name="size" type="integer">
+  File size in bytes.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp of when the file was uploaded.
+</ResponseField>
+
+```json
+{
+  "file_id": "file_xyz789",
+  "url": "https://cdn.bizyair.cn/uploads/file_xyz789.png",
+  "filename": "portrait.png",
+  "size": 524288,
+  "created_at": "2025-01-15T09:00:00Z"
+}
+```
+
+Upload a file using cURL:
+
+```bash
+curl -X POST https://api.bizyair.cn/v1/files/upload \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -F "file=@portrait.png" \
+  -F "purpose=inference"
+```
+
+## Using Uploaded Files in Tasks
+
+Pass the `url` from the upload response as the `input_image` field in your async task request:
+
+```json
+{
+  "model": "flux.1-dev",
+  "prompt": "A portrait in impressionist style",
+  "input_image": "https://cdn.bizyair.cn/uploads/file_xyz789.png",
+  "denoise": 0.75
+}
+```
+
+See the [Async Tasks](/api/async-tasks) page for the full task submission workflow.

@@ -1,0 +1,43 @@
+---
+title: "Host Your Own AI Models on BizyAir"
+sidebarTitle: "Overview"
+description: "Upload custom LoRA models to BizyAir's private cloud storage and use them in ComfyUI workflows without maintaining local model files."
+---
+
+BizyAir's Model Hosting feature lets you upload your own LoRA models to private cloud storage, then use them in any BizyAir workflow. Once uploaded, your models are available through the ☁️BizyAir Load LoRA node just like any Model Plaza model — no local files needed.
+
+## What you can host
+
+BizyAir currently supports **SDXL LoRA** and **Flux LoRA** models. Support for additional model types is planned for future releases.
+
+## Privacy
+
+Your uploaded models are **private to your account by default**. Only you can see and use them — they do not appear in the public Model Plaza unless you explicitly choose to share them. See [Share Models](/model-host/share-models) to learn how to publish a model to the community.
+
+## How it works
+
+<Steps>
+  <Step title="Upload your model">
+    Upload your LoRA model files using the ComfyUI interface or the siliconcloud-cli tool.
+  </Step>
+  <Step title="Wait for processing">
+    Wait for the model status to become **Available** (typically 20–30 minutes).
+  </Step>
+  <Step title="Select your model">
+    Select your model in the ☁️BizyAir Load LoRA node dropdown.
+  </Step>
+  <Step title="Run your workflow">
+    Run your workflow as normal — BizyAir handles the rest in the cloud.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Upload Models" icon="cloud-arrow-up" href="/model-host/upload-models">
+    Learn how to upload your LoRA models using the ComfyUI interface or siliconcloud-cli.
+  </Card>
+  <Card title="Share Models" icon="share-nodes" href="/model-host/share-models">
+    Publish your uploaded models to the BizyAir Model Plaza for the community to use.
+  </Card>
+</CardGroup>

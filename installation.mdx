@@ -1,0 +1,77 @@
+---
+title: "Install BizyAir Plugin for Local ComfyUI"
+sidebarTitle: "Installation"
+description: "Install the BizyAir ComfyUI plugin using ComfyUI Manager, git clone, or Comfy CLI, and connect your local setup to cloud AI models."
+---
+
+BizyAir offers a ComfyUI plugin that seamlessly adds cloud-powered nodes to your local ComfyUI installation. Once installed, you can run FLUX, Stable Diffusion, ControlNet, and more without downloading any model files.
+
+## Prerequisites
+
+- ComfyUI installed and running on your machine
+- A BizyAir account with an API key — see [Account Setup](/account-setup) if you haven't done this yet
+
+## Install the plugin
+
+<Tabs>
+  <Tab title="ComfyUI Manager (Recommended)">
+    1. Open **ComfyUI Manager** from within your ComfyUI interface.
+    2. Click **Custom Nodes Manager**.
+    3. Search for **BizyAir** in the search bar.
+    4. Click **Install** next to the BizyAir entry.
+    5. Restart ComfyUI when prompted to complete the installation.
+  </Tab>
+  <Tab title="Git Clone">
+    Open a terminal, navigate to your ComfyUI `custom_nodes` directory, and clone the repository:
+
+    ```bash
+    cd /path/to/ComfyUI/custom_nodes
+    git clone https://github.com/siliconflow/BizyAir.git
+    ```
+
+    Then restart ComfyUI to load the new plugin.
+  </Tab>
+  <Tab title="Comfy CLI">
+    Install the Comfy CLI tool and use it to install BizyAir with the following commands:
+
+    ```bash
+    pip install comfy-cli
+    comfy install
+    comfy node install bizyair
+    ```
+
+    Once the installation completes, restart ComfyUI.
+  </Tab>
+  <Tab title="Windows Portable">
+    Download the prepackaged ComfyUI bundle with BizyAir already included from the SiliconFlow GitHub releases page:
+
+    **[Download from GitHub Releases](https://github.com/siliconflow/ComfyUI/releases/tag/latest)**
+
+    Extract the archive and run the included `run_nvidia_gpu.bat` (or `run_cpu.bat`) script. No further installation steps are required.
+  </Tab>
+</Tabs>
+
+## After installing
+
+Once the plugin is installed and ComfyUI has restarted, [set your API key](/account-setup) to authenticate with the BizyAir cloud. After your key is configured, look for the **BizyAir toolbar** that appears in the center of the ComfyUI window — this is your gateway to cloud workflows, model selection, and account settings.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="BizyAir nodes not appearing">
+    Ensure you fully restarted ComfyUI after installation, then hard-refresh your browser (`Ctrl+Shift+R` or `Cmd+Shift+R`). If the nodes still don't appear, verify that the `BizyAir` folder exists inside your `custom_nodes` directory and that no errors were printed in the ComfyUI terminal on startup.
+  </Accordion>
+  <Accordion title="API key errors">
+    Double-check that your API key is entered correctly with no extra spaces or characters. See the [Account Setup](/account-setup) guide for step-by-step instructions on locating and setting your key.
+  </Accordion>
+  <Accordion title="Outdated version">
+    If you installed via **Git Clone**, pull the latest changes from the repository:
+
+    ```bash
+    cd /path/to/ComfyUI/custom_nodes/BizyAir
+    git pull
+    ```
+
+    If you installed via **ComfyUI Manager**, open the Custom Nodes Manager, find BizyAir, and click **Update**. Restart ComfyUI after updating.
+  </Accordion>
+</AccordionGroup>

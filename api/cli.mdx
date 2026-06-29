@@ -1,0 +1,83 @@
+---
+title: "siliconcloud-cli: Manage BizyAir Models from the Terminal"
+sidebarTitle: "CLI"
+description: "Use the siliconcloud-cli command-line tool to log in to BizyAir and upload custom LoRA models from your terminal."
+---
+
+The `siliconcloud-cli` is a command-line tool for managing your BizyAir account from the terminal. Use it to authenticate and upload custom LoRA models to your private cloud storage — useful for scripting and automation workflows.
+
+## Installation
+
+Download the latest release from the [siliconcloud-cli releases page](https://github.com/siliconflow/siliconcloud-cli/releases/tag/v0.1.1) and choose the binary for your operating system (Linux, macOS, or Windows).
+
+On **Linux or macOS**, make the binary executable and move it to your `PATH`:
+
+```bash
+chmod +x siliconcloud
+sudo mv siliconcloud /usr/local/bin/
+```
+
+Verify the installation:
+
+```bash
+siliconcloud --version
+```
+
+## Commands
+
+### `login`
+
+Authenticate the CLI with your BizyAir account:
+
+```bash
+siliconcloud login --api_key YOUR_API_KEY
+```
+
+<ParamField query="--api_key" type="string" required>
+  Your BizyAir API key. See [Account Setup](/account-setup) for how to obtain one.
+</ParamField>
+
+---
+
+### `upload`
+
+Upload a local model directory to your BizyAir private cloud storage:
+
+```bash
+siliconcloud upload --type "bizyair/lora" --path /path/to/model-directory --name my-lora-name
+```
+
+<ParamField query="--type" type="string" required>
+  The model type to upload. Currently only `bizyair/lora` is supported.
+</ParamField>
+
+<ParamField query="--path" type="string" required>
+  Absolute path to the local directory containing your model files. The entire directory is uploaded.
+</ParamField>
+
+<ParamField query="--name" type="string" required>
+  Name for the remote folder in BizyAir cloud storage. If a folder with this name already exists, it will be overwritten.
+</ParamField>
+
+## Example Workflow
+
+The following script logs in and uploads a custom Flux LoRA model:
+
+```bash
+export BIZYAIR_API_KEY="your_api_key"
+
+# Log in
+siliconcloud login --api_key $BIZYAIR_API_KEY
+
+# Upload your LoRA
+siliconcloud upload \
+  --type "bizyair/lora" \
+  --path ~/models/my-flux-lora \
+  --name my-flux-lora-v1
+
+echo "Upload submitted. Model will be available in 20-30 minutes."
+```
+
+<Note>
+  After uploading, allow **20–30 minutes** for the model to reach **Available** status before using it in a workflow. Check the status via the **Remote Folders** panel in ComfyUI or your BizyAir dashboard.
+</Note>

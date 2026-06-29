@@ -1,0 +1,41 @@
+---
+title: "BizyAir Pricing Reference: Credits per Model and Task"
+sidebarTitle: "Pricing"
+description: "Reference guide for BizyAir credit costs by model type, task category, and resolution — including image generation, video creation, and API calls."
+---
+
+BizyAir prices AI generations based on the model used and the computational resources required. This page gives you an overview of how credits are consumed across different task types so you can plan your usage. For exact per-model pricing, visit the [SiliconFlow pricing page](https://siliconflow.cn/pricing).
+
+## Pricing principles
+
+Keep these factors in mind when estimating your credit spend:
+
+- **Larger, more capable models** generally cost more credits per generation.
+- **Higher resolutions and more diffusion steps** increase credit consumption for image tasks.
+- **Video generation** costs significantly more than image generation due to higher compute requirements.
+- **API calls** are priced per request, or per output token for LLM-based calls.
+
+## Task type cost tiers
+
+Use this table as a rough guide when planning your workflows. Exact costs vary by model and settings — see [siliconflow.cn/pricing](https://siliconflow.cn/pricing) for precise figures.
+
+| Task Type | Relative Cost |
+|---|---|
+| Text-to-image (fast/small models) | Low |
+| Text-to-image (large models, e.g., FLUX.1-dev) | Medium |
+| Image-to-image, inpainting | Medium |
+| Super resolution (2× or 4×) | Low |
+| Text-to-video / Image-to-video | High |
+| 3D generation | High |
+| LLM API calls | Per token |
+| VLM API calls | Per token + image |
+
+<Tip>
+  Use the fast/schnell variants of models (like **FLUX.1-schnell**) for prototyping and testing — they use fewer credits per generation than dev variants while producing results quickly.
+</Tip>
+
+## Full pricing tables
+
+For a complete, up-to-date list of credit costs per model and resolution, visit the SiliconFlow pricing page:
+
+[**siliconflow.cn/pricing →**](https://siliconflow.cn/pricing)

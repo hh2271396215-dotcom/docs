@@ -1,0 +1,82 @@
+---
+title: "BizyAir API Response Codes and Error Handling"
+sidebarTitle: "Response Codes"
+description: "Reference guide for BizyAir API HTTP status codes and error response format — understand what each code means and how to handle errors in your application."
+---
+
+The BizyAir API uses standard HTTP response codes to indicate success or failure. All error responses include a JSON body with a `code` and `message` field to help you identify and handle the issue.
+
+## Error Response Format
+
+Every error response from the BizyAir API follows this structure:
+
+```json
+{
+  "code": 40100,
+  "message": "Unauthorized: invalid or missing API key"
+}
+```
+
+## HTTP Status Codes
+
+| Status Code | Meaning | Common Cause |
+|---|---|---|
+| `200 OK` | Request succeeded | — |
+| `400 Bad Request` | Invalid request body | Missing required field, invalid parameter value |
+| `401 Unauthorized` | Authentication failed | Missing or invalid API key |
+| `403 Forbidden` | Access denied | Insufficient plan, resource not owned |
+| `404 Not Found` | Resource not found | Invalid `task_id`, missing file |
+| `422 Unprocessable Entity` | Validation error | Parameter out of range, unsupported model |
+| `429 Too Many Requests` | Rate limit exceeded | Slow down request rate or upgrade plan |
+| `500 Internal Server Error` | Server error | Retry after a short delay |
+| `503 Service Unavailable` | Service temporarily down | Retry with exponential backoff |
+
+## Handling Errors in Code
+
+Check the HTTP status code before processing the response body, and surface the `message` field from the error payload to help with debugging:
+
+```python
+import requests
+import time
+
+def submit_task(api_key, payload):
+    response = requests.post(
+        "https://api.bizyair.cn/v1/async",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        },
+        json=payload
+    )
+
+    try:
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.HTTPError as e:
+        error_body = response.json()
+        print(f"Error {response.status_code}: {error_body.get('message', 'Unknown error')}")
+        raise
+```
+
+## Rate Limits
+
+API calls are rate limited per account. If you receive a `429` response, wait before retrying. Use exponential backoff to avoid compounding the issue.
+
+```python
+import time
+import requests
+
+def request_with_backoff(url, headers, payload, max_retries=5):
+    for attempt in range(max_retries):
+        response = requests.post(url, headers=headers, json=payload)
+        if response.status_code != 429:
+            return response
+        wait = 2 ** attempt
+        print(f"Rate limited. Retrying in {wait}s...")
+        time.sleep(wait)
+    raise Exception("Max retries exceeded")
+```
+
+<Tip>
+  Check the `Retry-After` header in `429` responses — it tells you exactly how long to wait before sending your next request.
+</Tip>

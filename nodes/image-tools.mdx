@@ -1,0 +1,64 @@
+---
+title: "Image Utility Nodes: Super Resolution and Background Removal"
+sidebarTitle: "Image Tools"
+description: "Use BizyAir's image utility nodes to upscale photos 4×, remove backgrounds, and generate photorealistic images directly inside ComfyUI workflows."
+---
+
+BizyAir includes a set of image utility nodes that handle common post-processing tasks inside your ComfyUI workflows. Upscale images to 4K, remove backgrounds cleanly, or generate base images from simple prompts — all powered by cloud AI.
+
+## ☁️BizyAir Photorealistic Image Super Resolution
+
+Enlarges photorealistic images to **4× their original resolution** using a model tuned for real-world photography. This node is optimized for portraits, product photos, and realistic artwork — it preserves fine detail and texture that general-purpose upscalers can blur or distort.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image` | IMAGE | The source image to upscale. |
+
+**Output:** IMAGE — the upscaled image at 4× the input resolution.
+
+Use this node as a final step in any workflow that produces realistic images when you need a high-resolution output for print or display.
+
+## ☁️BizyAir Anime Image Super Resolution
+
+Enhances the resolution of cartoon and anime-style images. Choose between **2× or 4× upscaling** depending on your target output size.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image` | IMAGE | The source image to upscale. |
+| `scale` | COMBO | Upscaling factor — `2` or `4`. |
+
+**Output:** IMAGE — the upscaled image at the selected scale.
+
+Use this node for illustrated art, anime frames, manga panels, or any vector-style image where the photorealistic upscaler would introduce unwanted texture.
+
+## ☁️BizyAir Remove Image Background
+
+Removes the background from an image and outputs a transparent PNG with an alpha channel. This node works best on subjects with clear edges — portraits, products, animals, and objects on simple backgrounds.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image` | IMAGE | The source image from which to remove the background. |
+
+**Output:** IMAGE — the image with the background removed and replaced by a transparent alpha channel.
+
+<Warning>
+  This node accepts a maximum input size of **1536 × 1536 pixels**. Images larger than this limit must be resized before passing to this node. Add a standard ComfyUI resize node upstream to scale down your image if needed.
+</Warning>
+
+## ☁️BizyAir Generate Photorealistic Images
+
+Generates a photorealistic image directly from a text prompt. Use this node to quickly prototype base images before layering on ControlNet conditioning, LoRA styling, or other refinements.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `prompt` | STRING | A text description of the image you want to generate. |
+
+**Output:** IMAGE — a photorealistic image matching the prompt.
+
+This node is useful at the start of a pipeline when you need a realistic base image without running a full KSampler workflow.
+
+---
+
+<Tip>
+  Chain the **☁️BizyAir Remove Image Background** node with a composite node to replace backgrounds — this is a great pattern for product photography workflows where you want to place a subject on a custom or generated background.
+</Tip>

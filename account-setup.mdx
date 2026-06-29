@@ -1,0 +1,51 @@
+---
+title: "Set Up Your BizyAir Account and API Key"
+sidebarTitle: "Account Setup"
+description: "Create your BizyAir account, generate your API key, and configure it in the ComfyUI plugin or your API requests."
+---
+
+To use BizyAir — whether through the web platform or the ComfyUI plugin — you need an account and an API key. This page walks you through creating your account, finding your API key, and connecting it to the ComfyUI plugin.
+
+## Create your account
+
+1. Go to [bizyair.cn](https://bizyair.cn).
+2. Click **Sign Up** in the top-right corner.
+3. Enter your email address and choose a password.
+4. Check your inbox and click the verification link to activate your account.
+
+## Get your API key
+
+Once logged in:
+
+1. Navigate to **Account Settings** using the menu in the top-right corner.
+2. Click the **API Keys** tab.
+3. Click **Create API Key** to generate a new key.
+4. Copy the key and store it somewhere secure, such as a password manager.
+
+<Warning>
+  Your API key grants full access to your account. Never share it publicly or commit it to version control repositories.
+</Warning>
+
+## Set your API key in ComfyUI
+
+After [installing the BizyAir plugin](/installation), a **BizyAir toolbar** appears in the center of the ComfyUI window:
+
+1. Click the **settings icon** (⚙️) in the BizyAir toolbar.
+2. Paste your API key into the **API Key** field.
+3. Click **Save**.
+
+Alternatively, add a **☁️ Set SiliconCloud API Key** node directly to any workflow to configure your key inline without going through the toolbar.
+
+## Use your API key directly
+
+For direct API calls to the BizyAir platform, pass your key as a Bearer token in the `Authorization` header:
+
+```http
+Authorization: Bearer YOUR_API_KEY
+```
+
+See the [Authentication reference](/api/authentication) for full details on API authentication, scopes, and token management.
+
+<Note>
+  BizyAir is built on the SiliconFlow infrastructure. Your API key is the same key you use on the SiliconFlow platform — if you already have a SiliconFlow account, you can use your existing API key here without creating a new one.
+</Note>

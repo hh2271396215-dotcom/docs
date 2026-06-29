@@ -1,0 +1,57 @@
+---
+title: "Authenticate with the BizyAir API Using API Keys"
+sidebarTitle: "Authentication"
+description: "Get your BizyAir API key and pass it as a Bearer token in every API request to authenticate your calls to the BizyAir REST API."
+---
+
+BizyAir authenticates API requests using API keys passed as Bearer tokens. Every request to the BizyAir API must include your API key in the `Authorization` header. This page explains how to get your key and use it correctly.
+
+## Get Your API Key
+
+1. Log in to [bizyair.cn](https://bizyair.cn).
+2. Navigate to **Account Settings** → **API Keys**.
+3. Click **Create API Key**.
+4. Copy the key immediately — it is only shown once.
+
+<Warning>
+  Store your API key securely. Never expose it in client-side code, public repositories, or shared environments.
+</Warning>
+
+## Passing Your Key
+
+Include your API key as a Bearer token in the `Authorization` header of every request:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+Here is a complete example using cURL:
+
+```bash
+curl -X POST https://api.bizyair.cn/v1/async \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "flux.1-schnell", "prompt": "A mountain landscape"}'
+```
+
+## Using Environment Variables
+
+Keep your API key out of source code by loading it from an environment variable. Set the variable in your shell:
+
+```bash
+export BIZYAIR_API_KEY="your_api_key_here"
+```
+
+Then reference it in your application:
+
+```python
+import os
+api_key = os.environ["BIZYAIR_API_KEY"]
+```
+
+## Authentication Errors
+
+| Code | Meaning | What to Do |
+|------|---------|------------|
+| `401 Unauthorized` | Your API key is missing, invalid, or expired | Double-check the key value in your request |
+| `403 Forbidden` | Your account does not have permission to access this resource | Check your plan and billing status |

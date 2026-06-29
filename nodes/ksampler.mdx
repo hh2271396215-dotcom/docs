@@ -1,0 +1,108 @@
+---
+title: "BizyAir KSampler: Cloud Sampling for ComfyUI Workflows"
+sidebarTitle: "KSampler"
+description: "Use the ☁️BizyAir KSampler node to run text-to-image, image-to-image, inpainting, LoRA, ControlNet, and IPAdapter tasks on cloud GPUs."
+---
+
+The **☁️BizyAir KSampler** is the core sampling node in BizyAir. It replaces the standard ComfyUI KSampler with a cloud-powered version that supports text-to-image, image-to-image, inpainting, outpainting, LoRA, ControlNet, and IPAdapter — all without needing local models or a GPU.
+
+## ☁️BizyAir KSampler parameters
+
+<ParamField body="positive" type="CONDITIONING" required>
+  The positive prompt conditioning from a text encoder node. Describes what you want to appear in the generated image.
+</ParamField>
+
+<ParamField body="negative" type="CONDITIONING" required>
+  The negative prompt conditioning. Describes what you want to exclude from the generated image.
+</ParamField>
+
+<ParamField body="latent_image" type="LATENT" required>
+  The input latent to denoise. Use an **Empty Latent** node for text-to-image, or **☁️BizyAir VAE Encode** for image-to-image workflows.
+</ParamField>
+
+<ParamField body="seed" type="INT">
+  Controls reproducibility. The same seed with the same settings produces the same output image.
+</ParamField>
+
+<ParamField body="control_after_generate" type="COMBO">
+  Determines what happens to the seed after each generation run. Set to **increment** to step through seeds sequentially, or **randomize** to pick a new seed each time.
+</ParamField>
+
+<ParamField body="steps" type="INT">
+  Number of diffusion steps to run. More steps generally produce higher quality results but take longer to generate.
+</ParamField>
+
+<ParamField body="cfg" type="FLOAT">
+  Classifier-free guidance scale. Higher values make the output follow the prompt more closely; lower values give the model more creative freedom.
+</ParamField>
+
+<ParamField body="denoise" type="FLOAT">
+  Denoising strength, from `0.0` to `1.0`. Use `1.0` for text-to-image generation. For image-to-image, lower values preserve more of the original image (try `0.5`–`0.8`).
+</ParamField>
+
+## Loader nodes
+
+These nodes connect upstream of the KSampler to supply the model, conditioning, and VAE inputs.
+
+| Node | Purpose |
+|------|---------|
+| **☁️BizyAir Load Checkpoint** | Loads a base model from the Model Plaza. Connect its `MODEL`, `CLIP`, and `VAE` outputs to the KSampler and text encoder nodes. |
+| **☁️BizyAir Load LoRA** | Applies a LoRA on top of a checkpoint. Accepts a `MODEL` and `CLIP` input and outputs a modified `MODEL` and `CLIP`. Chain multiple LoRA nodes to stack effects. |
+| **☁️BizyAir Load ControlNet Model** | Loads a ControlNet model. Use alongside a **ControlNet Apply** node to feed conditioning into the KSampler. |
+| **☁️BizyAir Load CLIP Vision** | Loads a CLIP vision encoder. Required for IPAdapter workflows. |
+| **☁️BizyAir Load VAE** | Loads a VAE for encoding and decoding latents. Use when the checkpoint's built-in VAE is not suitable for your workflow. |
+
+## Latent nodes
+
+Use these nodes to convert between pixel space and latent space.
+
+| Node | Purpose |
+|------|---------|
+| **☁️BizyAir VAE Encode** | Converts an input image into a latent representation. Use this as the `latent_image` input for image-to-image workflows. |
+| **☁️BizyAir VAE Decode** | Converts a latent back into a full image. Connect it to the KSampler's `LATENT` output to view the result. |
+| **☁️BizyAir VAE Encode (for Inpainting)** | Accepts both an image and a mask, then encodes them into a latent suitable for inpainting. Use this as the `latent_image` input when running inpainting workflows. |
+
+## Common workflow patterns
+
+<CodeGroup>
+
+```json Text-to-Image
+{
+  "nodes": [
+    { "type": "☁️BizyAir Load Checkpoint", "id": "1", "outputs": ["MODEL", "CLIP", "VAE"] },
+    { "type": "CLIPTextEncode", "id": "2", "inputs": { "clip": "1:CLIP" }, "params": { "text": "a photorealistic mountain landscape" } },
+    { "type": "CLIPTextEncode", "id": "3", "inputs": { "clip": "1:CLIP" }, "params": { "text": "blurry, low quality" } },
+    { "type": "EmptyLatentImage", "id": "4", "params": { "width": 1024, "height": 1024, "batch_size": 1 } },
+    { "type": "☁️BizyAir KSampler", "id": "5", "inputs": {
+        "model": "1:MODEL", "positive": "2:CONDITIONING",
+        "negative": "3:CONDITIONING", "latent_image": "4:LATENT"
+      }, "params": { "seed": 42, "steps": 20, "cfg": 7.0, "denoise": 1.0 }
+    },
+    { "type": "☁️BizyAir VAE Decode", "id": "6", "inputs": { "samples": "5:LATENT", "vae": "1:VAE" } }
+  ]
+}
+```
+
+```json Image-to-Image
+{
+  "nodes": [
+    { "type": "☁️BizyAir Load Checkpoint", "id": "1", "outputs": ["MODEL", "CLIP", "VAE"] },
+    { "type": "LoadImage", "id": "2", "params": { "image": "input.png" } },
+    { "type": "☁️BizyAir VAE Encode", "id": "3", "inputs": { "pixels": "2:IMAGE", "vae": "1:VAE" } },
+    { "type": "CLIPTextEncode", "id": "4", "inputs": { "clip": "1:CLIP" }, "params": { "text": "a watercolor painting of a mountain landscape" } },
+    { "type": "CLIPTextEncode", "id": "5", "inputs": { "clip": "1:CLIP" }, "params": { "text": "blurry, low quality" } },
+    { "type": "☁️BizyAir KSampler", "id": "6", "inputs": {
+        "model": "1:MODEL", "positive": "4:CONDITIONING",
+        "negative": "5:CONDITIONING", "latent_image": "3:LATENT"
+      }, "params": { "seed": 42, "steps": 20, "cfg": 7.0, "denoise": 0.7 }
+    },
+    { "type": "☁️BizyAir VAE Decode", "id": "7", "inputs": { "samples": "6:LATENT", "vae": "1:VAE" } }
+  ]
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  Connect multiple **☁️BizyAir Load LoRA** nodes in a chain — each one modifies the model output of the previous — to stack multiple LoRA effects in a single workflow.
+</Tip>

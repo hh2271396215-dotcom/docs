@@ -1,0 +1,105 @@
+---
+title: "Webhooks: Receive Task Completion Notifications"
+sidebarTitle: "Webhooks"
+description: "Configure BizyAir webhooks to receive an HTTP POST callback when an async AI generation task completes — no polling required."
+---
+
+Instead of polling for task results, you can register a webhook URL to receive an HTTP `POST` notification as soon as a task completes. Webhooks are the recommended approach for production integrations where low latency and reliability matter.
+
+<Warning>
+  Always verify webhook signatures before processing payloads to prevent unauthorized requests from triggering actions in your application.
+</Warning>
+
+## Register a Webhook — `POST /v1/webhooks`
+
+Send a `POST` request to register a URL that BizyAir will call when your tasks complete.
+
+### Request Body
+
+<ParamField body="url" type="string" required>
+  The HTTPS URL BizyAir will `POST` the result payload to when a task completes.
+</ParamField>
+
+<ParamField body="events" type="array of strings">
+  The event types you want to receive. Supported values: `"task.completed"`, `"task.failed"`. Omit to subscribe to all events.
+</ParamField>
+
+<ParamField body="secret" type="string">
+  A secret string used to sign webhook payloads. Strongly recommended — use this to verify that incoming requests originate from BizyAir.
+</ParamField>
+
+### Response
+
+BizyAir returns the created webhook object:
+
+```json
+{
+  "id": "wh_abc123",
+  "url": "https://yourapp.com/webhooks/bizyair",
+  "events": ["task.completed", "task.failed"],
+  "created_at": "2025-01-15T09:00:00Z"
+}
+```
+
+## Webhook Payload
+
+When a subscribed event occurs, BizyAir sends an HTTP `POST` request to your registered URL with a JSON body:
+
+```json
+{
+  "event": "task.completed",
+  "task_id": "task_abc123def456",
+  "status": "completed",
+  "result": {
+    "output_url": "https://cdn.bizyair.cn/outputs/task_abc123def456.png"
+  },
+  "timestamp": "2025-01-15T10:30:00Z"
+}
+```
+
+## Verifying Webhook Signatures
+
+If you set a `secret` when registering your webhook, BizyAir includes an `X-BizyAir-Signature` header with each delivery. Verify this signature to confirm the request genuinely came from BizyAir.
+
+Compute an HMAC-SHA256 digest of the raw request body using your secret and compare it to the header value:
+
+```python
+import hmac
+import hashlib
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+WEBHOOK_SECRET = "your_webhook_secret"
+
+@app.route("/webhooks/bizyair", methods=["POST"])
+def handle_webhook():
+    signature = request.headers.get("X-BizyAir-Signature", "")
+    raw_body = request.get_data()
+
+    expected = hmac.new(
+        WEBHOOK_SECRET.encode(),
+        raw_body,
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected, signature):
+        abort(401, "Invalid signature")
+
+    payload = request.get_json()
+    event = payload["event"]
+
+    if event == "task.completed":
+        output_url = payload["result"]["output_url"]
+        print(f"Task {payload['task_id']} completed: {output_url}")
+    elif event == "task.failed":
+        print(f"Task {payload['task_id']} failed")
+
+    return "", 200
+```
+
+## Responding to Webhooks
+
+Your webhook endpoint must return a `2xx` HTTP status code within **10 seconds** of receiving the request. If it does not respond in time, BizyAir marks the delivery as failed and retries up to **3 times** using exponential backoff.
+
+Keep your handler fast: acknowledge the request immediately and hand off any heavy processing to a background job or queue.

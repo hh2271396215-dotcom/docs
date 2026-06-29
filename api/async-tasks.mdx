@@ -1,0 +1,150 @@
+---
+title: "Async Task API: Submit and Poll AI Generation Jobs"
+sidebarTitle: "Async Tasks"
+description: "Submit AI image or video generation tasks asynchronously and poll for results using the BizyAir async task API endpoints."
+---
+
+BizyAir AI generations are processed asynchronously. You submit a task with your desired parameters, receive a task ID, and then poll the status endpoint until the result is ready. This design lets you handle long-running generations without blocking your application.
+
+## Submit a Task — `POST /v1/async`
+
+Send a `POST` request with your model and prompt to queue a new generation task.
+
+### Request Body
+
+<ParamField body="model" type="string" required>
+  The model identifier to use for generation. Examples: `"flux.1-schnell"`, `"flux.1-dev"`, `"wan2.1-t2v"`.
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  The text prompt describing the desired output.
+</ParamField>
+
+<ParamField body="negative_prompt" type="string">
+  A description of what to exclude from the output.
+</ParamField>
+
+<ParamField body="width" type="integer">
+  Output image width in pixels. Defaults to `1024`.
+</ParamField>
+
+<ParamField body="height" type="integer">
+  Output image height in pixels. Defaults to `1024`.
+</ParamField>
+
+<ParamField body="steps" type="integer">
+  Number of diffusion steps. Defaults to the model's recommended value.
+</ParamField>
+
+<ParamField body="seed" type="integer">
+  Random seed for reproducible results. Omit this field to use a random seed.
+</ParamField>
+
+### Response
+
+<ResponseField name="task_id" type="string">
+  Unique identifier for the submitted task. Use this value to poll for results.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Initial task status. Always `"queued"` for a new submission.
+</ResponseField>
+
+```json
+{
+  "task_id": "task_abc123def456",
+  "status": "queued"
+}
+```
+
+## Poll for Results — `GET /v1/async/{task_id}`
+
+Retrieve the current status and, once complete, the output of a submitted task.
+
+### Path Parameter
+
+<ParamField path="task_id" type="string" required>
+  The task ID returned from the submission endpoint.
+</ParamField>
+
+### Response
+
+<ResponseField name="task_id" type="string">
+  Echo of the submitted task ID.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Current task status. One of: `queued`, `processing`, `completed`, `failed`.
+</ResponseField>
+
+<ResponseField name="result" type="object">
+  Present when `status` is `completed`. Contains `output_url` — a pre-signed URL to the generated image or video.
+</ResponseField>
+
+<ResponseField name="error" type="object">
+  Present when `status` is `failed`. Contains `code` and `message` describing what went wrong.
+</ResponseField>
+
+```json
+{
+  "task_id": "task_abc123def456",
+  "status": "completed",
+  "result": {
+    "output_url": "https://cdn.bizyair.cn/outputs/task_abc123def456.png"
+  }
+}
+```
+
+## Polling Pattern
+
+Poll the status endpoint on a regular interval until the task reaches a terminal state (`completed` or `failed`):
+
+```python
+import requests
+import time
+
+API_KEY = "YOUR_API_KEY"
+BASE_URL = "https://api.bizyair.cn/v1"
+
+headers = {
+    "Authorization": f"Bearer {API_KEY}",
+    "Content-Type": "application/json"
+}
+
+# Submit the task
+submit_response = requests.post(
+    f"{BASE_URL}/async",
+    headers=headers,
+    json={
+        "model": "flux.1-schnell",
+        "prompt": "A futuristic cityscape at sunset",
+        "width": 1024,
+        "height": 1024
+    }
+)
+task_id = submit_response.json()["task_id"]
+print(f"Task submitted: {task_id}")
+
+# Poll until complete
+while True:
+    poll_response = requests.get(
+        f"{BASE_URL}/async/{task_id}",
+        headers=headers
+    )
+    result = poll_response.json()
+    status = result["status"]
+    print(f"Status: {status}")
+
+    if status == "completed":
+        print(f"Output URL: {result['result']['output_url']}")
+        break
+    elif status == "failed":
+        print(f"Task failed: {result['error']['message']}")
+        break
+
+    time.sleep(3)  # Wait 3 seconds before polling again
+```
+
+<Tip>
+  Use [webhooks](/api/webhooks) instead of polling for production applications — webhooks push the result to your server as soon as the task completes, eliminating unnecessary requests.
+</Tip>

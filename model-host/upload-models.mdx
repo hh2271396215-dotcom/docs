@@ -1,0 +1,79 @@
+---
+title: "Upload Custom LoRA Models to BizyAir Cloud"
+sidebarTitle: "Upload Models"
+description: "Upload SDXL and Flux LoRA models to BizyAir using the ComfyUI interface or the siliconcloud-cli command-line tool."
+---
+
+You can upload your custom LoRA models to BizyAir using either the ComfyUI plugin interface or the siliconcloud-cli command-line tool. Both methods upload your models to private cloud storage, where they become available for use in BizyAir workflows.
+
+<Tabs>
+  <Tab title="ComfyUI Interface">
+    **Prerequisites:** The BizyAir plugin must be [installed](/installation) and you must be logged in with your API key.
+
+    <Steps>
+      <Step title="Open the upload dialog">
+        In ComfyUI, click the **Model** button in the BizyAir toolbar, then select **Upload** from the dropdown.
+      </Step>
+      <Step title="Fill in the upload form">
+        Complete the following fields:
+
+        - **Type:** Select `lora` (currently the only supported type).
+        - **Name:** Enter a name for the remote folder (e.g., `my-portrait-lora`). If a folder with this name already exists, it will be overwritten.
+        - **Local Path:** Enter the absolute path to your model file or directory.
+          - Linux / Mac: `/home/user/models/my_lora.safetensors`
+          - Windows: `C:\Users\user\models\my_lora.safetensors`
+      </Step>
+      <Step title="Start the upload">
+        Click **Upload**. A progress bar shows the upload status as your files transfer to BizyAir's cloud storage.
+      </Step>
+      <Step title="Wait for processing">
+        After the upload completes, wait for the model status to change to **Available** in the Remote Folders view. Processing typically takes **20–30 minutes**.
+      </Step>
+    </Steps>
+
+    **Managing uploaded models:** Click **Model** → **Remote Folders** to view all your uploaded models. Use the 🗑️ icon next to a model to delete it.
+  </Tab>
+  <Tab title="siliconcloud-cli">
+    **Install the CLI:** Download the latest release from [GitHub](https://github.com/siliconflow/siliconcloud-cli/releases/tag/v0.1.1) and follow the installation instructions for your platform.
+
+    **Log in to your account:**
+
+    ```bash
+    siliconcloud login --api_key YOUR_API_KEY
+    ```
+
+    **Upload a LoRA model:**
+
+    ```bash
+    siliconcloud upload --type "bizyair/lora" --path /localpath/to/model-folder --name my-model-name
+    ```
+
+    **Flags:**
+
+    <ParamField path="--type" type="string" required>
+      Must be `bizyair/lora` for LoRA models.
+    </ParamField>
+
+    <ParamField path="--path" type="string" required>
+      Absolute path to the local directory containing your model files. The entire directory is uploaded.
+    </ParamField>
+
+    <ParamField path="--name" type="string" required>
+      Remote folder name after upload. This is the name used to identify the model in BizyAir.
+    </ParamField>
+  </Tab>
+</Tabs>
+
+<Note>
+  Upload processing takes **20–30 minutes**. The model will show **Processing** status until it is ready. Do not delete the local files until the status shows **Available**.
+</Note>
+
+## Using your uploaded model
+
+Once your model's status changes to **Available**, you can use it immediately in any BizyAir workflow:
+
+1. Open any workflow that contains a ☁️**BizyAir Load LoRA** node.
+2. Click the model dropdown on the node — your uploaded model appears alongside public Model Plaza models.
+3. Select your model and run your workflow as normal.
+
+For a ready-to-use starting point, download the [BizyAir Flux Simple LoRA workflow](https://github.com/siliconflow/BizyAir/blob/master/examples/bizyair_flux_simple_lora_workflow.json) from GitHub.
